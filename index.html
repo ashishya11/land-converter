@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#24552f" />
+  <title>भूमि माप परिवर्तक – उत्तर प्रदेश | Land Measurement Converter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BE%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --field-900: #1d4a2b;
+      --field-800: #24552f;
+      --field-700: #2f6b3a;
+      --field-100: #dcebd4;
+      --field-50: #f2f8ee;
+      --wheat-700: #8a5a0b;
+      --wheat-500: #d9a441;
+      --wheat-400: #e8bf5f;
+      --wheat-100: #fbf1d6;
+      --soil-900: #2b1d14;
+      --soil-800: #4a2f1d;
+      --soil-700: #6b4423;
+      --soil-500: #8b5a2b;
+      --soil-200: #e3d3b6;
+      --soil-100: #eee3cc;
+      --muted: #6b5d4f;
+      --page: #f6f1e4;
+      --surface: #fffdf8;
+      --danger: #b42318;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Nirmala UI", "Noto Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", system-ui, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      color: var(--soil-900);
+      background: var(--page);
+    }
+
+    .en {
+      display: block;
+      font-size: 0.85em;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .hi {
+      display: block;
+    }
+
+    body[data-language="hindi"] .en,
+    body[data-language="english"] .hi {
+      display: none !important;
+    }
+
+    /* Header: crop rows over field green, with a wheat-gold horizon strip */
+    .hero {
+      position: relative;
+      padding: 40px 0 112px;
+      color: #fffdf5;
+      background:
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 12px, transparent 12px 28px),
+        linear-gradient(160deg, var(--field-900) 0%, var(--field-700) 100%);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 10px;
+      background: linear-gradient(90deg, #c98f2c, var(--wheat-400), #c98f2c);
+    }
+
+    /* Same width and side padding as .container, so the header text lines up with the cards */
+    .hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .hero .en {
+      color: var(--field-100);
+    }
+
+    .hero-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .language-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      color: #fffdf5;
+      background: rgba(20, 52, 30, 0.45);
+      border: 1px solid rgba(232, 191, 95, 0.6);
+      border-radius: 12px;
+    }
+
+    .language-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .language-label .en {
+      font-size: 0.85em;
+      color: var(--field-100);
+    }
+
+    .language-select {
+      min-width: 150px;
+      padding: 7px 28px 7px 10px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--soil-900);
+      background-color: var(--wheat-100);
+      border: 1px solid var(--wheat-400);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .language-select:focus-visible {
+      outline: 3px solid #fffdf5;
+      outline-offset: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fbe7b5;
+      background: rgba(20, 52, 30, 0.45);
+      border: 1px solid rgba(232, 191, 95, 0.6);
+      border-radius: 999px;
+    }
+
+    .hero-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .hero-icon {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      color: var(--field-900);
+      background: var(--wheat-400);
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 5vw, 2.1rem);
+      line-height: 1.25;
+    }
+
+    .hero-subtitle {
+      margin: 2px 0 0;
+      font-size: 1rem;
+      color: var(--field-100);
+    }
+
+    .hero-text {
+      margin: 18px 0 0;
+      font-size: 1.05rem;
+    }
+
+    /* Cards */
+    .container {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+      max-width: 1280px;
+      margin: -80px auto 0;
+      padding: 0 16px 48px;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--soil-100);
+      border-radius: 20px;
+      box-shadow: 0 1px 2px rgba(74, 47, 29, 0.06), 0 14px 34px rgba(74, 47, 29, 0.12);
+    }
+
+    .calculator-card {
+      grid-column: span 8;
+    }
+
+    .reference-card {
+      grid-column: span 4;
+      align-self: start;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      line-height: 1.3;
+      color: var(--soil-800);
+    }
+
+    /* Form */
+    .field-label {
+      display: block;
+      margin-bottom: 10px;
+      padding-left: 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--soil-800);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      background: #ffffff;
+      border: 2px solid var(--soil-200);
+      border-radius: 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--field-700);
+      box-shadow: 0 0 0 4px rgba(47, 107, 58, 0.18);
+    }
+
+    .input-group input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--soil-900);
+      background: transparent;
+      border: 0;
+      outline: none;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .input-group input::-webkit-outer-spin-button,
+    .input-group input::-webkit-inner-spin-button {
+      margin: 0;
+      -webkit-appearance: none;
+    }
+
+    .input-group input::placeholder {
+      font-weight: 400;
+      color: #857360;
+    }
+
+    .input-suffix {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 80px;
+      padding: 0 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--field-800);
+      background: var(--field-50);
+      border-left: 1px solid var(--soil-100);
+    }
+
+    .convert-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 104px;
+      padding: 8px 18px;
+      font: inherit;
+      color: #ffffff;
+      background: var(--field-700);
+      border: 0;
+      border-radius: 14px;
+      box-shadow: 0 3px 0 var(--field-900);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .convert-button:hover {
+      background: var(--field-800);
+    }
+
+    .convert-button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--field-900);
+    }
+
+    .convert-button:focus-visible {
+      outline: 3px solid var(--wheat-500);
+      outline-offset: 3px;
+    }
+
+    .button-label {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .convert-button .en {
+      font-size: 0.75rem;
+      line-height: 1.2;
+      color: var(--field-100);
+    }
+
+    /* Error */
+    .error {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 16px;
+      padding: 12px 14px;
+      color: #7a1a10;
+      background: #fdf1ee;
+      border: 1px solid #f3c7bf;
+      border-left: 5px solid var(--danger);
+      border-radius: 12px;
+    }
+
+    .error:empty {
+      display: none;
+    }
+
+    .error::before {
+      content: "!";
+      content: "!" / "";
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--danger);
+      border-radius: 50%;
+    }
+
+    .error .en {
+      color: #8f3a2e;
+    }
+
+    /* Result */
+    .result {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 2px dashed var(--soil-100);
+    }
+
+    .summary {
+      padding: 16px 18px;
+      background: var(--wheat-100);
+      border: 1px solid #f0dcaa;
+      border-left: 6px solid var(--wheat-500);
+      border-radius: 14px;
+    }
+
+    .summary-input {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .summary-complete {
+      margin: 2px 0 0;
+      font-size: clamp(1.25rem, 4.5vw, 1.6rem);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--soil-800);
+      overflow-wrap: anywhere;
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 16px 10px 14px;
+      text-align: center;
+      background: #ffffff;
+      border: 1px solid var(--soil-100);
+      border-top: 5px solid var(--tile-accent);
+      border-radius: 14px;
+    }
+
+    .tile-bigha {
+      --tile-accent: var(--field-700);
+      --tile-ink: var(--field-700);
+    }
+
+    .tile-biswa {
+      --tile-accent: var(--wheat-500);
+      --tile-ink: var(--wheat-700);
+    }
+
+    .tile-dhur {
+      --tile-accent: var(--soil-500);
+      --tile-ink: var(--soil-700);
+    }
+
+    .tile-value {
+      font-size: clamp(1.5rem, 6vw, 2.1rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      color: var(--tile-ink);
+      overflow-wrap: anywhere;
+    }
+
+    .tile-unit {
+      font-weight: 600;
+      color: var(--soil-800);
+    }
+
+    .note {
+      margin: 12px 0 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .raw {
+      margin-top: 16px;
+      background: #fffaf0;
+      border: 1px solid var(--soil-100);
+      border-radius: 14px;
+    }
+
+    .raw summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      font-weight: 600;
+      color: var(--soil-800);
+      list-style: none;
+      cursor: pointer;
+      border-radius: 14px;
+    }
+
+    .raw summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .raw summary::before {
+      content: "";
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg);
+      transition: transform 0.2s;
+    }
+
+    .raw[open] summary::before {
+      transform: rotate(45deg);
+    }
+
+    .raw summary:focus-visible {
+      outline: 3px solid rgba(47, 107, 58, 0.45);
+      outline-offset: 2px;
+    }
+
+    .raw pre {
+      margin: 0 16px 16px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #f6ecd9;
+      background: var(--soil-900);
+      border-radius: 10px;
+    }
+
+    /* Reference */
+    .reference-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .reference-list li {
+      padding: 12px 14px;
+      background: var(--field-50);
+      border: 1px solid var(--field-100);
+      border-left: 5px solid var(--field-700);
+      border-radius: 12px;
+    }
+
+    .reference-list strong {
+      font-size: 1.05rem;
+      color: var(--field-900);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 480px) {
+      .hero {
+        padding: 28px 0 100px;
+      }
+
+      .card {
+        padding: 18px;
+        border-radius: 16px;
+      }
+
+      .tiles {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .tile {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 12px 16px;
+        text-align: left;
+        border-top: 1px solid var(--soil-100);
+        border-left: 5px solid var(--tile-accent);
+      }
+
+      .tile-unit {
+        text-align: right;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .calculator-card,
+      .reference-card {
+        grid-column: 1;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .input-row {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body data-language="both">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-topline">
+        <span class="badge"><span class="hi">उत्तर प्रदेश</span><span class="en" lang="en">Uttar Pradesh</span></span>
+        <div class="language-picker">
+          <label class="language-label" for="language-select">
+            <span class="hi">भाषा</span>
+            <span class="en" lang="en">Language</span>
+          </label>
+          <select id="language-select" class="language-select">
+            <option value="both" selected>दोनों / Both</option>
+            <option value="hindi">हिन्दी / Hindi</option>
+            <option value="english">English / अंग्रेज़ी</option>
+          </select>
+        </div>
+      </div>
+      <div class="hero-title">
+        <span class="hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 20v-8" />
+            <path d="M12 12c0-4.2 3-7 8-7 0 4.6-3.2 7-8 7Z" />
+            <path d="M12 14.5c0-3.3-2.6-5.5-7-5.5 0 3.6 2.6 5.5 7 5.5Z" />
+            <path d="M6 20h12" />
+          </svg>
+        </span>
+        <div>
+          <h1 class="hi">भूमि माप परिवर्तक</h1>
+          <p class="hero-subtitle en" lang="en">Land Measurement Converter</p>
+        </div>
+      </div>
+      <p class="hero-text">
+        <span class="hi">हेक्टेयर को बीघा, बिस्वा और धुर में बदलें</span>
+        <span class="en" lang="en">Convert hectares into Bigha, Biswa and Dhur</span>
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card calculator-card">
+      <div id="converter-controls">
+        <label class="field-label" for="hectare-input">
+          <span class="hi">क्षेत्रफल (हेक्टेयर में)</span>
+          <span class="en" lang="en">Area in hectares</span>
+        </label>
+        <div class="input-row">
+          <div class="input-group">
+            <input
+              id="hectare-input"
+              type="number"
+              min="0"
+              step="any"
+              inputmode="decimal"
+              placeholder="1.5"
+              autocomplete="off"
+              autofocus
+            />
+            <span class="input-suffix" aria-hidden="true">हेक्टेयर Hectare</span>
+          </div>
+          <button class="convert-button" type="button" onclick="convertFromInput()">
+            <span class="button-label hi">बदलें</span>
+            <span class="en" lang="en">Convert</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="error" class="error" role="alert"></div>
+      <p id="status" class="visually-hidden" role="status"></p>
+
+      <section id="result" class="result" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading" class="section-title">
+          <span class="hi">परिणाम</span>
+          <span class="en" lang="en">Result</span>
+        </h2>
+
+        <div class="summary">
+          <p class="summary-input">
+            <span class="hi"><span id="summary-hectare-hi"></span> हेक्टेयर =</span>
+            <span class="en" lang="en"><span id="summary-hectare-en"></span> hectares =</span>
+          </p>
+          <p class="summary-complete">
+            <span id="summary-complete-hi" class="hi"></span>
+            <span id="summary-complete-en" class="en" lang="en"></span>
+          </p>
+        </div>
+
+        <div class="tiles">
+          <div class="tile tile-bigha">
+            <span id="value-bigha" class="tile-value"></span>
+            <span class="tile-unit"><span class="hi">बीघा</span><span class="en" lang="en">Bigha</span></span>
+          </div>
+          <div class="tile tile-biswa">
+            <span id="value-biswa" class="tile-value"></span>
+            <span class="tile-unit"><span class="hi">बिस्वा</span><span class="en" lang="en">Biswa</span></span>
+          </div>
+          <div class="tile tile-dhur">
+            <span id="value-dhur" class="tile-value"></span>
+            <span class="tile-unit"><span class="hi">धुर</span><span class="en" lang="en">Dhur</span></span>
+          </div>
+        </div>
+
+        <p class="note">
+          <span class="hi">धुर का मान 4 दशमलव स्थानों तक पूर्णांकित है; सटीक मान नीचे देखें।</span>
+          <span class="en" lang="en">Dhur is rounded to 4 decimal places on screen; the exact value is below.</span>
+        </p>
+
+        <details class="raw">
+          <summary>
+            <span>
+              <span class="hi">सटीक परिणाम (JSON)</span>
+              <span class="en" lang="en">Exact return value</span>
+            </span>
+          </summary>
+          <pre id="result-json"></pre>
+        </details>
+      </section>
+    </div>
+
+    <section class="card reference-card" aria-labelledby="reference-heading">
+      <h2 id="reference-heading" class="section-title">
+        <span class="hi">इकाई संदर्भ</span>
+        <span class="en" lang="en">Unit reference</span>
+      </h2>
+      <ul class="reference-list">
+        <li>
+          <strong class="hi">1 बीघा = 20 बिस्वा</strong>
+          <span class="en" lang="en">1 Bigha = 20 Biswa</span>
+        </li>
+        <li>
+          <strong class="hi">1 बिस्वा = 20 धुर</strong>
+          <span class="en" lang="en">1 Biswa = 20 Dhur</span>
+        </li>
+        <li>
+          <strong class="hi">1 बीघा = 0.25293 हेक्टेयर</strong>
+          <span class="en" lang="en">1 Bigha = 0.25293 hectare</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    function convertHectareToLandUnits(hectare) {
+      const HECTARE_PER_BIGHA = 0.25293;
+      const BISWA_PER_BIGHA = 20;
+      const DHUR_PER_BISWA = 20;
+      if (typeof hectare !== "number" || !Number.isFinite(hectare) || hectare < 0) {
+        throw new Error("Invalid hectare value");
+      }
+      // Convert hectare into total Bigha
+      const totalBigha = hectare / HECTARE_PER_BIGHA;
+      // Calculate Bigha
+      const bigha = Math.floor(totalBigha);
+      // Calculate remaining Biswa
+      const totalBiswa = (totalBigha - bigha) * BISWA_PER_BIGHA;
+      const biswa = Math.floor(totalBiswa);
+      // Calculate remaining Dhur without rounding
+      const dhur = (totalBiswa - biswa) * DHUR_PER_BISWA;
+      return {
+        hectare,
+        bigha,
+        biswa,
+        dhur,
+        hindi: {
+          bigha: `${bigha} बीघा`,
+          biswa: `${biswa} बिस्वा`,
+          dhur: `${dhur} धुर`,
+          complete: `${bigha} बीघा ${biswa} बिस्वा ${dhur} धुर`
+        }
+      };
+    }
+
+    // Display-only settings; the unit sizes match convertHectareToLandUnits.
+    const BISWA_PER_BIGHA = 20;
+    const DHUR_PER_BISWA = 20;
+    const DHUR_DECIMALS_ON_SCREEN = 4;
+
+    const input = document.getElementById("hectare-input");
+    const errorEl = document.getElementById("error");
+    const statusEl = document.getElementById("status");
+    const resultEl = document.getElementById("result");
+    const languageSelect = document.getElementById("language-select");
+    let latestResult = null;
+
+    function formatNumber(value, maximumFractionDigits) {
+      // Adding 0 turns -0 into 0 so it never renders as "-0".
+      return (value + 0).toLocaleString("en-IN", { maximumFractionDigits });
+    }
+
+    // Rounding dhur can reach a whole biswa (e.g. 19.99999 -> 20), so carry it into biswa and bigha.
+    function roundForScreen({ bigha, biswa, dhur }) {
+      let roundedDhur = Number(dhur.toFixed(DHUR_DECIMALS_ON_SCREEN));
+      if (roundedDhur >= DHUR_PER_BISWA) {
+        roundedDhur = 0;
+        biswa += 1;
+      }
+      if (biswa >= BISWA_PER_BIGHA) {
+        biswa = 0;
+        bigha += 1;
+      }
+      return { bigha, biswa, dhur: roundedDhur };
+    }
+
+    function setText(id, value) {
+      document.getElementById(id).textContent = value;
+    }
+
+    function updateStatus(result) {
+      const screen = roundForScreen(result);
+      const hectare = formatNumber(result.hectare, 10);
+      const bigha = formatNumber(screen.bigha, 0);
+      const biswa = formatNumber(screen.biswa, 0);
+      const dhur = formatNumber(screen.dhur, DHUR_DECIMALS_ON_SCREEN);
+      const hindi = `${hectare} हेक्टेयर = ${bigha} बीघा ${biswa} बिस्वा ${dhur} धुर`;
+      const english = `${hectare} hectares = ${bigha} Bigha ${biswa} Biswa ${dhur} Dhur`;
+      const language = languageSelect.value;
+      statusEl.textContent = language === "hindi" ? hindi : language === "english" ? english : `${hindi}. ${english}`;
+    }
+
+    function applyLanguage() {
+      const language = languageSelect.value;
+      const optionLabels = {
+        both: ["दोनों / Both", "हिन्दी / Hindi", "English / अंग्रेज़ी"],
+        hindi: ["दोनों", "हिन्दी", "अंग्रेज़ी"],
+        english: ["Both", "Hindi", "English"]
+      };
+
+      document.body.dataset.language = language;
+      document.documentElement.lang = language === "english" ? "en" : "hi";
+      document.title = language === "hindi"
+        ? "भूमि माप परिवर्तक – उत्तर प्रदेश"
+        : language === "english"
+          ? "Land Measurement Converter – Uttar Pradesh"
+          : "भूमि माप परिवर्तक – उत्तर प्रदेश | Land Measurement Converter";
+      input.placeholder = language === "english" ? "e.g. 1.5" : language === "hindi" ? "जैसे 1.5" : "1.5";
+      Array.from(languageSelect.options).forEach((option, index) => {
+        option.textContent = optionLabels[language][index];
+      });
+
+      if (latestResult) {
+        updateStatus(latestResult);
+      }
+    }
+
+    function showError(hindiMessage, englishMessage) {
+      resultEl.hidden = true;
+      latestResult = null;
+      statusEl.textContent = "";
+
+      const message = document.createElement("div");
+      const hindi = document.createElement("strong");
+      hindi.className = "hi";
+      hindi.textContent = hindiMessage;
+      const english = document.createElement("span");
+      english.className = "en";
+      english.lang = "en";
+      english.textContent = englishMessage;
+      message.append(hindi, english);
+      errorEl.replaceChildren(message);
+    }
+
+    function showResult(result) {
+      errorEl.replaceChildren();
+      latestResult = result;
+
+      const screen = roundForScreen(result);
+      const hectare = formatNumber(result.hectare, 10);
+      const bigha = formatNumber(screen.bigha, 0);
+      const biswa = formatNumber(screen.biswa, 0);
+      const dhur = formatNumber(screen.dhur, DHUR_DECIMALS_ON_SCREEN);
+
+      setText("summary-hectare-hi", hectare);
+      setText("summary-hectare-en", hectare);
+      setText("summary-complete-hi", `${bigha} बीघा ${biswa} बिस्वा ${dhur} धुर`);
+      setText("summary-complete-en", `${bigha} Bigha ${biswa} Biswa ${dhur} Dhur`);
+      setText("value-bigha", bigha);
+      setText("value-biswa", biswa);
+      setText("value-dhur", dhur);
+      setText("result-json", JSON.stringify(result, null, 2));
+      resultEl.hidden = false;
+      updateStatus(result);
+    }
+
+    languageSelect.addEventListener("change", applyLanguage);
+    languageSelect.value = "both";
+    applyLanguage();
+
+    function convertFromInput() {
+      // An empty value with no badInput flag means the field was left blank.
+      if (input.value === "" && !input.validity.badInput) {
+        showError("कृपया क्षेत्रफल हेक्टेयर में दर्ज करें।", "Please enter the area in hectares.");
+        return;
+      }
+
+      let result;
+      try {
+        // valueAsNumber is NaN for unparseable text, which the converter rejects.
+        result = convertHectareToLandUnits(input.valueAsNumber);
+      } catch (error) {
+        showError("कृपया 0 या उससे बड़ी कोई सही संख्या दर्ज करें।", error.message);
+        return;
+      }
+
+      showResult(result);
+    }
+  </script>
+</body>
+</html>
